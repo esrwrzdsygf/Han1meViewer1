@@ -5,22 +5,31 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      # 这里改成了不带 mpv 的上游仓库
       - uses: actions/checkout@v4
         with:
-          submodules: recursive # 拉取子模块（如果有）
-      
-      - name: Set up JDK 17
+          repository: anglesgirl/Han1meViewer
+          submodules: recursive
+
+      - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
-          java-version: '17'
+          java-version: '21'
           distribution: 'temurin'
-          
+
       - name: Grant execute permission
         run: chmod +x gradlew
-        
+
+      # 强行加上 JitPack 仓库，解决找不到依赖的问题
+      - name: Patch settings.gradle
+        run: |
+          if [ -f settings.gradle.kts ]; then
+            sed -i 's/mavenCentral()/mavenCentral()\n        maven { url = uri("https:\/\/jitpack.io") }/' settings.gradle.kts
+          fi
+
       - name: Build Debug APK
         run: ./gradlew assembleDebug
-        
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
